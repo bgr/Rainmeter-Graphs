@@ -3,6 +3,8 @@
 - Unhardcoded always showing 24 CPU graphs, now shows up to 64 processors
 - Unhardcoded assumed E-cores
 - Reads `% Processor Utility`, the counter Task Manager uses
+- Graphs of idle cores are faded, configurable
+- Hovering over a CPU graph shows the top 3 processes of the whole PC at that time, hovering below the graphs shows the current ones
 - Settings are in `@Resources/Settings.inc`. The Customization section below doesn't apply to this fork
 
 *original README below*

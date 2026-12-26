@@ -11,11 +11,17 @@ Counter=% Processor Utility
 Name=0,{core}
 MaxValue=100
 
+[MeterCpu{core}Background]
+Meter=Shape
+MeterStyle={backgroundStyle}
+X=({column}*(#GraphW#+#GraphWPad#)+#GraphWPad#)
+Y=({row}*(#GraphH#+#GraphHPad#)+#GraphHPad#)
+
 [MeterCpu{core}Frame]
 Meter=Shape
 MeterStyle=StyleGraphFrame
-X=({column}*(#GraphW#+#GraphWPad#)+#GraphWPad#)
-Y=({row}*(#GraphH#+#GraphHPad#)+#GraphHPad#)
+X=0r
+Y=0r
 
 [MeterCpu{core}Graph]
 Meter=#GraphMeter#
@@ -46,6 +52,7 @@ local function GenerateCores()
 			column = core % columns,
 			row = math.floor(core / columns),
 			style = eCores[core] and 'StyleGraph | StyleCpuECore' or 'StyleGraph',
+			backgroundStyle = eCores[core] and 'StyleGraphBackground | StyleCpuECoreBackground' or 'StyleGraphBackground',
 		})
 	end
 	return table.concat(sections)
