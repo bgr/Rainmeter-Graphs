@@ -61,3 +61,5 @@ NetworkRoot=3
 NetworkIdleSpeed=0.5
 NetworkBackgroundSpeed=0.5
 NetworkBusySpeed=5
+; Processes left out of the top processes, separated with |. A VPN counts the traffic of all programs that use it again.
+NetworkIgnoredProcesses=netbird

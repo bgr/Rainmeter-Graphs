@@ -8,6 +8,11 @@
 - Separate RAM skin that shows the commit size, physical usage or both
 - Separate VRAM skin, set `VramSize` to the size of your graphics card's memory
 - Separate network skin, set `NetworkMaxSpeed` to the speed of your connection. The graphs aren't linear, so that low speeds are visible
+- Top processes in the network skin are optional and need `NetworkHelper`, because Rainmeter has no network usage per process:
+  1. Install the .NET 10 SDK or newer and run `dotnet build -c Release` in `NetworkHelper`
+  2. Add your user to the Windows group `Performance Log Users` and sign out
+  3. Run `NetworkHelper\bin\Release\RainmeterNetworkHelper.exe --allow` once as administrator, it lets that group read the network events. `--disallow` undoes it
+  4. Refresh the skin, it starts and stops the program
 - Settings are in `@Resources/Settings.inc`. The Customization section below doesn't apply to this fork
 
 *original README below*
