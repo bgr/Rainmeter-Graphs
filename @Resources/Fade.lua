@@ -8,7 +8,7 @@ local FADE_TIME = 1  -- the time between updates, a shorter fade would pause bef
 local JUMP_FADE_TIME = 0.3
 local MIN_RISE = 0.1  -- so that a small lasting increase shows up eventually
 
-local idleOpacity, hoverOpacity, idleUsage, backgroundUsage, busyUsage, jumpUsage
+local idleOpacity, valueIdleOpacity, hoverOpacity, idleUsage, backgroundUsage, busyUsage, jumpUsage
 -- Part of a drop in usage that is applied per update
 local fallRate
 
@@ -35,6 +35,7 @@ local valueColors = {}
 function Initialize()
 	LoadGraphs = dofile(SKIN:GetVariable('@') .. 'Graphs.lua')
 	idleOpacity = tonumber(SKIN:GetVariable('GraphIdleOpacity')) / 100
+	valueIdleOpacity = tonumber(SKIN:GetVariable('ValueIdleOpacity')) / 100
 	hoverOpacity = tonumber(SKIN:GetVariable('GraphHoverOpacity')) / 100
 	idleUsage = SELF:GetNumberOption('IdleUsage')
 	backgroundUsage = SELF:GetNumberOption('BackgroundUsage')
@@ -76,7 +77,7 @@ local function ReadValueColors(graph)
 	return colors
 end
 
-local function GetValueColor(i, opacity, level)
+local function GetValueColor(i, level)
 	local colors = valueColors[i]
 	local position = 1 + level * (#colors - 1)
 	local index = math.floor(position)
@@ -85,7 +86,7 @@ local function GetValueColor(i, opacity, level)
 	for channel = 1, 4 do
 		color[channel] = Lerp(from[channel], to[channel], position - index)
 	end
-	return { Round(color[1]), Round(color[2]), Round(color[3]), Round(color[4] * opacity) }
+	return { Round(color[1]), Round(color[2]), Round(color[3]), Round(color[4] * Lerp(valueIdleOpacity, 1, level)) }
 end
 
 local function GetMaxDifference(color, otherColor)
@@ -127,7 +128,7 @@ local function ApplyOpacities(minChange)
 				math.abs(backgroundAlphas[i] - (shownBackgroundAlphas[i] or 255)))
 		end
 		if graph.hasValue then
-			newValueColors[i] = GetValueColor(i, opacity, level)
+			newValueColors[i] = GetValueColor(i, level)
 			maxChange = math.max(maxChange,
 				shownValueColors[i] and GetMaxDifference(newValueColors[i], shownValueColors[i]) or 255)
 		end

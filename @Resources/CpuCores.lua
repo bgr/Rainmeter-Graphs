@@ -16,11 +16,14 @@ MeterStyle={backgroundStyle}
 X=({column}*(#GraphW#+#GraphWPad#)+#GraphWPad#)
 Y=({row}*(#GraphH#+#GraphHPad#)+#GraphHPad#)
 
+[MeterCpu{core}Shadow]
+Meter=Line
+MeterStyle=StyleGraphShadow
+MeasureName=MeasureCpu{core}
+
 [MeterCpu{core}Frame]
 Meter=Shape
 MeterStyle=StyleGraphFrame
-X=0r
-Y=0r
 
 [MeterCpu{core}Graph]
 Meter=#GraphMeter#

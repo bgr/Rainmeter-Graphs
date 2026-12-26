@@ -16,6 +16,13 @@ TextColor=170,170,170,255
 TextBackground=30,30,30,64
 ; Marks the time under the mouse on all graphs
 TimeLineColor=255,255,255,16
+; The glow behind the text on hover, GlowBlur is in pixels
+GlowColor=0,0,0,255
+GlowBlur=3
+; Shadow 1 px below the graph lines, and 1 px around the values that are always visible. They don't fade, so that idle
+; graphs are visible on a light desktop.
+GraphShadowColor=0,0,0,120
+ValueShadowColor=0,0,0,100
 TextFont=Segoe UI
 TextSize=9
 ; The current value next to a graph while the mouse is outside of the skin
@@ -25,6 +32,8 @@ ValueTextSize=8
 ; <skin>BusyUsage. The background is invisible up to <skin>BackgroundUsage and also reaches full opacity at
 ; <skin>BusyUsage. All are percentages, <skin>BusyUsage has to be higher than the other two usages.
 GraphIdleOpacity=10
+; Of the values next to the graphs, small text needs more to be readable
+ValueIdleOpacity=40
 ; Of all graphs of a skin while the mouse is on one of them
 GraphHoverOpacity=63
 
