@@ -1,5 +1,4 @@
--- Writes a measure and a graph for every logical processor to CpuCores.inc. Rainmeter can't add sections to a
--- loaded skin, so the skin is refreshed when the file changes.
+-- Writes a measure and a graph for every logical processor to CpuCores.inc.
 
 -- "% Processor Utility" is what Task Manager shows. Measure=CPU returns processor time, which ignores the clock speed.
 -- Utility goes above 100 when a core boosts, the graph clips it.
@@ -59,24 +58,6 @@ local function GenerateCores()
 	return '[Variables]\nCpuGraphs=' .. table.concat(names, '|') .. '\n\n' .. table.concat(sections)
 end
 
-local function ReadFile(path)
-	local file = io.open(path, 'r')
-	if not file then return nil end
-	local content = file:read('*a')
-	file:close()
-	return content
-end
-
 function Initialize()
-	local path = SKIN:GetVariable('@') .. 'CpuCores.inc'
-	local content = GenerateCores()
-	if content == ReadFile(path) then return end
-
-	local file, message = io.open(path, 'w')
-	if not file then
-		error('Can\'t write CpuCores.inc: ' .. message)
-	end
-	file:write(content)
-	file:close()
-	SKIN:Bang('!Refresh')
+	dofile(SKIN:GetVariable('@') .. 'GeneratedInclude.lua')(SKIN, 'CpuCores.inc', GenerateCores())
 end

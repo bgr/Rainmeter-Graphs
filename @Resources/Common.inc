@@ -1,15 +1,11 @@
-; The parts that all skins share. Include it after the graphs and after ScriptFade and ScriptDetails. The skin sets
+; The parts that all skins with graphs share. Include it after the graphs and after ScriptFade and ScriptDetails. The skin sets
 ; GraphW, DetailsX, DetailsY, DetailsW and DetailsValueW, the width of the columns with the numbers.
 
 [Variables]
 ; 3 lines of text, a line of Segoe UI is about 1.8 px high per point
 DetailsH=(Ceil(3*1.8*#TextSize#)+8)
 
-[TimerFade]
-Measure=ActionTimer
-; More frames than fit between two updates, Fade.lua stops the timer
-ActionList1=Repeat Step, 15, 140
-Step=[!CommandMeasure ScriptFade "Step()"]
+@IncludeFade=#@#Fade.inc
 
 [MeasureMouse]
 Measure=Mouse

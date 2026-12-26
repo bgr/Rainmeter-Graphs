@@ -63,3 +63,14 @@ NetworkBackgroundSpeed=0.5
 NetworkBusySpeed=5
 ; Processes left out of the top processes, separated with |. A VPN counts the traffic of all programs that use it again.
 NetworkIgnoredProcesses=netbird
+
+; Drives from top to bottom, separated with |. Every drive has a letter and the free GB where it gets DiskWarningColor and
+; DiskBusyColor. It starts to fade in as far above the first limit as the second one is below it: C from 60 GB.
+DiskDrives=C 40 20 | D 80 20
+DiskWarningColor=255,255,0,200
+DiskBusyColor=255,0,0,255
+; Like the network settings above, in MB/s
+DiskMaxSpeed=7000
+DiskRoot=3
+DiskIdleSpeed=20
+DiskBusySpeed=200

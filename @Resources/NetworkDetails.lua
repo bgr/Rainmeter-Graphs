@@ -6,24 +6,10 @@ local TOP_PROCESS_COUNT = 3
 local MIN_SPEED = 500  -- bytes per second, less would be shown as 0 KB/s
 local HELPER_TIMEOUT = 3  -- seconds, the values stay in the registry after the helper exits
 
+local Format
 local details
 local defaultGraph
 local ignoredProcesses = {}
-
-local function FormatSpeed(bytes)
-	if bytes < 1e6 then
-		return string.format('%.0f KB/s', bytes / 1e3)
-	end
-	return string.format('%.1f MB/s', bytes / 1e6)
-end
-
--- Pads the number with spaces as wide as a digit, so that the unit stays in place when the number of digits changes
-local function SetValueText(graph, speedText)
-	local _, digitCount = speedText:gsub('%d', '')
-	local padding = string.rep('[\\x2007]', 3 - digitCount)
-	SKIN:Bang('!SetOption', 'Meter' .. graph.name .. 'Value', 'Text',
-		padding .. speedText .. ' ' .. VALUE_LABELS[graph.name])
-end
 
 -- The format is in NetworkHelper/Program.cs
 local function ReadProcesses(graph)
@@ -33,7 +19,7 @@ local function ReadProcesses(graph)
 		for name, bytes in list:gmatch('|([^|]+)|(%d+)') do
 			local speed = tonumber(bytes)
 			if #processes < TOP_PROCESS_COUNT and speed >= MIN_SPEED and not ignoredProcesses[name:lower()] then
-				processes[#processes + 1] = { name = name, value = FormatSpeed(speed) }
+				processes[#processes + 1] = { name = name, value = Format.Speed(speed) }
 			end
 		end
 	end
@@ -45,9 +31,11 @@ local function ReadSample(graphs)
 	local sample = { speeds = {}, processes = {} }
 	for i, graph in ipairs(graphs) do
 		local bytes = SKIN:GetMeasure('Measure' .. graph.name .. 'Bytes'):GetValue()
-		sample.speeds[i] = { label = graph.name, value = FormatSpeed(bytes) }
+		local speed = Format.Speed(bytes)
+		sample.speeds[i] = { label = graph.name, value = speed }
 		sample.processes[graph.name] = ReadProcesses(graph)
-		SetValueText(graph, sample.speeds[i].value)
+		SKIN:Bang('!SetOption', 'Meter' .. graph.name .. 'Value', 'Text',
+			Format.PadDigits(speed, 3) .. ' ' .. VALUE_LABELS[graph.name])
 	end
 	return sample
 end
@@ -67,6 +55,7 @@ local function StartHelper()
 end
 
 function Initialize()
+	Format = dofile(SKIN:GetVariable('@') .. 'Format.lua')
 	details = dofile(SKIN:GetVariable('@') .. 'Details.lua')(SKIN, SELF:GetOption('Graphs'), ReadSample, GetText)
 	for name in SKIN:GetVariable('NetworkIgnoredProcesses', ''):gmatch('[^|]+') do
 		ignoredProcesses[name:lower()] = true

@@ -1,5 +1,5 @@
--- Fades every graph with its usage. Update sets the target once per second, TimerFade calls Step for the animation frames
--- in between.
+-- Fades every graph with its usage, and the values in the Texts option, which have no graph. Update sets the target once
+-- per second, TimerFade calls Step for the animation frames in between.
 
 -- A redraw of the skin takes about 3 ms, so slow fades get fewer frames. They still go through every alpha value.
 local SLOW_FRAME_TIME = 0.03
@@ -19,14 +19,18 @@ local graphs = {}
 local smoothUsages = {}
 local startOpacities, targetOpacities = {}, {}
 local startBackgroundOpacities, targetBackgroundOpacities = {}, {}
+-- 0 at IdleUsage, 1 at BusyUsage. Unlike the opacity, it doesn't change while hovering.
+local startLevels, targetLevels = {}, {}
 local fadeTimes = {}
 local startTime
 local lastFrameTime = 0
 local isHovering = false
 -- What the meters have now, to update only the ones that change
-local shownAlphas, shownBackgroundAlphas = {}, {}
+local shownAlphas, shownBackgroundAlphas, shownValueColors = {}, {}, {}
 -- At full opacity
-local backgroundColors, valueColors = {}, {}
+local backgroundColors = {}
+-- Colors of the value, spread evenly over the levels
+local valueColors = {}
 
 function Initialize()
 	LoadGraphs = dofile(SKIN:GetVariable('@') .. 'Graphs.lua')
@@ -43,11 +47,12 @@ local function Lerp(from, to, t)
 	return from + (to - from) * math.max(0, math.min(1, t))
 end
 
--- Returns the opacity of the graph and of its background. os.clock returns wall time on Windows.
+-- Returns the opacity of the graph and of its background, and the level. os.clock returns wall time on Windows.
 local function GetOpacities(i)
 	local t = (os.clock() - startTime) / fadeTimes[i]
 	return Lerp(startOpacities[i], targetOpacities[i], t),
-		Lerp(startBackgroundOpacities[i], targetBackgroundOpacities[i], t)
+		Lerp(startBackgroundOpacities[i], targetBackgroundOpacities[i], t),
+		Lerp(startLevels[i], targetLevels[i], t)
 end
 
 local function Round(value)
@@ -58,7 +63,37 @@ local function ReadColor(graph, meterSuffix, option)
 	local value = SKIN:GetMeter('Meter' .. graph.name .. meterSuffix):GetOption(option)
 	local r, g, b, a = value:match('(%d+)%s*,%s*(%d+)%s*,%s*(%d+)%s*,?%s*(%d*)')
 	r, g, b, a = tonumber(r), tonumber(g), tonumber(b), tonumber(a) or 255
-	return { rgb = string.format('%d,%d,%d,', r, g, b), brightest = math.max(r, g, b), alpha = a }
+	if not r then return nil end
+	return { r, g, b, a, rgb = string.format('%d,%d,%d,', r, g, b), brightest = math.max(r, g, b), alpha = a }
+end
+
+-- WarningColor and BusyColor are optional options of the value
+local function ReadValueColors(graph)
+	local colors = {}
+	for _, option in ipairs({ 'FontColor', 'WarningColor', 'BusyColor' }) do
+		colors[#colors + 1] = ReadColor(graph, 'Value', option)
+	end
+	return colors
+end
+
+local function GetValueColor(i, opacity, level)
+	local colors = valueColors[i]
+	local position = 1 + level * (#colors - 1)
+	local index = math.floor(position)
+	local from, to = colors[index], colors[index + 1] or colors[index]
+	local color = {}
+	for channel = 1, 4 do
+		color[channel] = Lerp(from[channel], to[channel], position - index)
+	end
+	return { Round(color[1]), Round(color[2]), Round(color[3]), Round(color[4] * opacity) }
+end
+
+local function GetMaxDifference(color, otherColor)
+	local maxDifference = 0
+	for channel = 1, 4 do
+		maxDifference = math.max(maxDifference, math.abs(color[channel] - otherColor[channel]))
+	end
+	return maxDifference
 end
 
 -- Windows blends 8-bit premultiplied colors. When the alpha rises but the color multiplied by it still rounds to the
@@ -81,26 +116,32 @@ end
 
 -- Returns false and leaves the meters alone when no alpha would change by at least minChange
 local function ApplyOpacities(minChange)
-	local opacities, alphas, backgroundAlphas = {}, {}, {}
+	local alphas, backgroundAlphas, newValueColors = {}, {}, {}
 	local maxChange = 0
-	for i = 1, #graphs do
-		local opacity, backgroundOpacity = GetOpacities(i)
-		opacities[i] = opacity
-		alphas[i] = Round(opacity * 255)
-		backgroundAlphas[i] = GetBackgroundAlpha(i, backgroundOpacity)
-		maxChange = math.max(maxChange, math.abs(alphas[i] - (shownAlphas[i] or 255)),
-			math.abs(backgroundAlphas[i] - (shownBackgroundAlphas[i] or 255)))
+	for i, graph in ipairs(graphs) do
+		local opacity, backgroundOpacity, level = GetOpacities(i)
+		if not graph.isText then
+			alphas[i] = Round(opacity * 255)
+			backgroundAlphas[i] = GetBackgroundAlpha(i, backgroundOpacity)
+			maxChange = math.max(maxChange, math.abs(alphas[i] - (shownAlphas[i] or 255)),
+				math.abs(backgroundAlphas[i] - (shownBackgroundAlphas[i] or 255)))
+		end
+		if graph.hasValue then
+			newValueColors[i] = GetValueColor(i, opacity, level)
+			maxChange = math.max(maxChange,
+				shownValueColors[i] and GetMaxDifference(newValueColors[i], shownValueColors[i]) or 255)
+		end
 	end
 	if maxChange < minChange then return false end
 
 	for i, graph in ipairs(graphs) do
 		if alphas[i] ~= shownAlphas[i] then
 			SetMeterOption(graph, 'Frame', 'FrameFill', 'Fill Color 255,255,255,' .. alphas[i])
-			if graph.hasValue then
-				local color = valueColors[i]
-				SetMeterOption(graph, 'Value', 'FontColor', color.rgb .. Round(color.alpha * opacities[i]))
-			end
 			shownAlphas[i] = alphas[i]
+		end
+		if graph.hasValue and (not shownValueColors[i] or GetMaxDifference(newValueColors[i], shownValueColors[i]) > 0) then
+			SetMeterOption(graph, 'Value', 'FontColor', table.concat(newValueColors[i], ','))
+			shownValueColors[i] = newValueColors[i]
 		end
 		if backgroundAlphas[i] ~= shownBackgroundAlphas[i] then
 			SetMeterOption(graph, 'Background', 'BackgroundFill',
@@ -112,8 +153,8 @@ local function ApplyOpacities(minChange)
 end
 
 local function SetTargetOpacities(i)
-	targetOpacities[i] = isHovering and hoverOpacity or
-		Lerp(idleOpacity, 1, (smoothUsages[i] - idleUsage) / (busyUsage - idleUsage))
+	targetLevels[i] = Lerp(0, 1, (smoothUsages[i] - idleUsage) / (busyUsage - idleUsage))
+	targetOpacities[i] = isHovering and hoverOpacity or Lerp(idleOpacity, 1, targetLevels[i])
 	targetBackgroundOpacities[i] =
 		Lerp(0, 1, (smoothUsages[i] - backgroundUsage) / (busyUsage - backgroundUsage))
 end
@@ -136,12 +177,19 @@ end
 
 function Update()
 	if #graphs == 0 then
-		graphs = LoadGraphs(SKIN, SELF:GetOption('Graphs'))
-		if #graphs == 0 then return end
+		graphs = LoadGraphs(SKIN, SELF:GetOption('Graphs', ''))
 		for i, graph in ipairs(graphs) do
 			backgroundColors[i] = ReadColor(graph, 'Background', 'BackgroundFill')
-			valueColors[i] = graph.hasValue and ReadColor(graph, 'Value', 'FontColor')
+			valueColors[i] = graph.hasValue and ReadValueColors(graph)
 		end
+		for name in SELF:GetOption('Texts', ''):gmatch('[^|]+') do
+			-- The meters don't exist on the first load, before DiskDrives.inc is generated
+			if SKIN:GetMeter('Meter' .. name .. 'Value') then
+				graphs[#graphs + 1] = { name = name, isText = true, hasValue = true }
+				valueColors[#graphs] = ReadValueColors(graphs[#graphs])
+			end
+		end
+		if #graphs == 0 then return end
 	end
 
 	if startTime then
@@ -151,9 +199,9 @@ function Update()
 	for i, graph in ipairs(graphs) do
 		-- Continue from the current opacity, the previous fade may not be finished
 		if startTime then
-			startOpacities[i], startBackgroundOpacities[i] = GetOpacities(i)
+			startOpacities[i], startBackgroundOpacities[i], startLevels[i] = GetOpacities(i)
 		else
-			startOpacities[i], startBackgroundOpacities[i] = idleOpacity, 0
+			startOpacities[i], startBackgroundOpacities[i], startLevels[i] = idleOpacity, 0, 0
 		end
 		SetTarget(i, SKIN:GetMeasure('Measure' .. graph.name):GetValue())
 	end
@@ -174,7 +222,7 @@ function SetHovering(value)
 	if not startTime then return end
 
 	for i = 1, #graphs do
-		startOpacities[i], startBackgroundOpacities[i] = GetOpacities(i)
+		startOpacities[i], startBackgroundOpacities[i], startLevels[i] = GetOpacities(i)
 		SetTargetOpacities(i)
 		fadeTimes[i] = JUMP_FADE_TIME
 	end

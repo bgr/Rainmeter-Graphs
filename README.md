@@ -13,6 +13,8 @@
   2. Add your user to the Windows group `Performance Log Users` and sign out
   3. Run `NetworkHelper\bin\Release\RainmeterNetworkHelper.exe --allow` once as administrator, it lets that group read the network events. `--disallow` undoes it
   4. Refresh the skin, it starts and stops the program
+- Separate disk skin with read and write speed
+- Separate disk space skin with the free space of the drives in `DiskDrives`
 - Settings are in `@Resources/Settings.inc`. The Customization section below doesn't apply to this fork
 
 *original README below*
