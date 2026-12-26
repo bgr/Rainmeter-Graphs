@@ -45,8 +45,9 @@ local function GenerateCores()
 	local columns = math.max(1, tonumber(SKIN:GetVariable('CpuColumns')) or 1)
 	local eCores = ParseCoreList(SKIN:GetVariable('CpuECores', ''))
 
-	local sections = {}
+	local names, sections = {}, {}
 	for core = 0, tonumber(os.getenv('NUMBER_OF_PROCESSORS')) - 1 do
+		names[#names + 1] = 'Cpu' .. core
 		sections[#sections + 1] = CORE_TEMPLATE:gsub('{(%w+)}', {
 			core = core,
 			column = core % columns,
@@ -55,7 +56,7 @@ local function GenerateCores()
 			backgroundStyle = eCores[core] and 'StyleGraphBackground | StyleCpuECoreBackground' or 'StyleGraphBackground',
 		})
 	end
-	return table.concat(sections)
+	return '[Variables]\nCpuGraphs=' .. table.concat(names, '|') .. '\n\n' .. table.concat(sections)
 end
 
 local function ReadFile(path)

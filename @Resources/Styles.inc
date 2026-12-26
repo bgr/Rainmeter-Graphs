@@ -23,6 +23,13 @@ FontSize=#TextSize#
 FontColor=#TextColor#
 AntiAlias=1
 
+; Fades with the graph
+[StyleGraphValue]
+FontFace=#TextFont#
+FontSize=#ValueTextSize#
+FontColor=#GraphColor#
+AntiAlias=1
+
 [StyleCpuECore]
 LineColor=#CpuECoreColor#
 PrimaryColor=#CpuECoreColor#

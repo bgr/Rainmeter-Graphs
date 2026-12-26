@@ -1,8 +1,9 @@
 [Variables]
 ; Line or Histogram
 GraphMeter=Line
-; The width in pixels is also the length of the history in seconds
-GraphW=50
+; Width of a CPU graph, wider graphs span several columns. The width of a graph in pixels is also the length of its history
+; in seconds.
+ColumnW=50
 GraphH=50
 GraphWPad=4
 GraphHPad=4
@@ -17,17 +18,20 @@ TextBackground=30,30,30,64
 TimeLineColor=255,255,255,16
 TextFont=Segoe UI
 TextSize=9
+; The current value next to a graph while the mouse is outside of the skin
+ValueTextSize=8
+
+; Graphs fade with the current usage: GraphIdleOpacity up to <skin>IdleUsage, then linearly to full opacity at
+; <skin>BusyUsage. The background is invisible up to <skin>BackgroundUsage and also reaches full opacity at
+; <skin>BusyUsage. All are percentages, <skin>BusyUsage has to be higher than the other two usages.
+GraphIdleOpacity=10
+; Of all graphs of a skin while the mouse is on one of them
+GraphHoverOpacity=63
 
 CpuColumns=6
-; Graphs fade with the current usage of the core: CpuIdleOpacity up to CpuIdleUsage, then linearly to full opacity at
-; CpuBusyUsage. The background is invisible up to CpuBackgroundUsage and also reaches full opacity at CpuBusyUsage.
-; All are percentages, CpuBusyUsage has to be higher than the other two usages.
-CpuIdleOpacity=10
 CpuIdleUsage=40
 CpuBackgroundUsage=40
 CpuBusyUsage=70
-; Of all graphs while the mouse is on one of them, in percent
-CpuHoverOpacity=63
 ; A graph lights up at once when the usage rises by this much, smaller changes have less effect so that it doesn't flicker
 CpuJumpUsage=50
 ; Time constant of the fade out in seconds, a drop from 100% to idle fades for about 3 times as long
@@ -36,3 +40,16 @@ CpuFadeOutTime=5
 CpuECores=
 CpuECoreColor=220,255,220,160
 CpuECoreBackground=50,80,50,100
+
+; 1 shows the graph, 0 hides it. Both are in percent of the RAM size.
+RamShowCommit=1
+RamShowPhysical=0
+RamIdleUsage=85
+RamBackgroundUsage=85
+RamBusyUsage=95
+
+; In GB, Windows has no counter for it
+VramSize=24
+VramIdleUsage=85
+VramBackgroundUsage=85
+VramBusyUsage=95

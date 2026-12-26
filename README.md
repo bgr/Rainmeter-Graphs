@@ -5,6 +5,8 @@
 - Reads `% Processor Utility`, the counter Task Manager uses
 - Graphs of idle cores are faded, configurable
 - Hovering over a CPU graph shows the top 3 processes of the whole PC at that time, hovering below the graphs shows the current ones
+- Separate RAM skin that shows the commit size, physical usage or both
+- Separate VRAM skin, set `VramSize` to the size of your graphics card's memory
 - Settings are in `@Resources/Settings.inc`. The Customization section below doesn't apply to this fork
 
 *original README below*
