@@ -53,3 +53,11 @@ VramSize=24
 VramIdleUsage=85
 VramBackgroundUsage=85
 VramBusyUsage=95
+
+; Speeds are in MB/s, 1 MB/s is 8 Mbit/s. NetworkMaxSpeed is the top of both graphs.
+NetworkMaxSpeed=75
+; The height is this root of the speed, so that low speeds are visible: 1 is linear, 2 the square root, 3 the cube root
+NetworkRoot=3
+NetworkIdleSpeed=0.5
+NetworkBackgroundSpeed=0.5
+NetworkBusySpeed=5
