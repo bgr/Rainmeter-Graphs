@@ -1,3 +1,14 @@
+# Fork changes
+
+- Unhardcoded always showing 24 CPU graphs, now shows up to 64 processors
+- Unhardcoded assumed E-cores
+- Reads `% Processor Utility`, the counter Task Manager uses
+- Settings are in `@Resources/Settings.inc`. The Customization section below doesn't apply to this fork
+
+*original README below*
+
+---
+
 # Rainmeter CPU Per-Core Graph
 
 ![Rainmeter Per-Core Graph Screenshot](https://github.com/QinnShou/RM-PerCoreGraph/blob/main/plugin%20screenshot%202.png)
